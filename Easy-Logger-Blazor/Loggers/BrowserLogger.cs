@@ -71,7 +71,7 @@ public class BrowserLogger : ILogger
 		else
 			message = current.Formatter.Invoke(entry);
 
-		if (current.CssStyles == null)
+		if (current.CssStyles == null || current.CssStyles.Count == 0)
 		{
 			_ = logLevel switch
 			{
