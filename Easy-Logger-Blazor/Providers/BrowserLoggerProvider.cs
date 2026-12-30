@@ -24,13 +24,37 @@ public class BrowserLoggerProvider : ILoggerProvider
 	private readonly Lazy<IJSRuntime> JsRuntime;
 	private readonly IDisposable? OnChangeToken;
 
-	/// <param name="configuration">The configuration to use with created loggers</param>
-	/// <param name="provider">A service provider to create JS Runtime objects</param>
+	/// <summary>
+	/// Initializes a new instance of <see cref="BrowserLoggerProvider"/> with default configuration.
+	/// </summary>
+	/// <param name="provider">A service provider to create JS Runtime objects.</param>
+	public BrowserLoggerProvider(IServiceProvider provider)
+	{
+		Configuration = new BrowserLoggerConfiguration();
+		JsRuntime = new Lazy<IJSRuntime>(provider.GetRequiredService<IJSRuntime>);
+	}
+
+	/// <summary>
+	/// Initializes a new instance of <see cref="BrowserLoggerProvider"/> with the provided configuration.
+	/// </summary>
+	/// <param name="configuration">The configuration to use with created loggers.</param>
+	/// <param name="provider">A service provider to create JS Runtime objects.</param>
+	public BrowserLoggerProvider(BrowserLoggerConfiguration configuration, IServiceProvider provider)
+	{
+		Configuration = configuration;
+		JsRuntime = new Lazy<IJSRuntime>(provider.GetRequiredService<IJSRuntime>);
+	}
+
+	/// <summary>
+	/// Initializes a new instance of <see cref="BrowserLoggerProvider"/> with monitored configuration options.
+	/// </summary>
+	/// <param name="configuration">The configuration to use with created loggers.</param>
+	/// <param name="provider">A service provider to create JS Runtime objects.</param>
 	public BrowserLoggerProvider(IOptionsMonitor<BrowserLoggerConfiguration> configuration, IServiceProvider provider)
 	{
 		Configuration = configuration.CurrentValue;
 		OnChangeToken = configuration.OnChange(updated => Configuration = updated);
-		JsRuntime = new Lazy<IJSRuntime>(() => provider.GetService<IJSRuntime>() ?? throw new JSException("Failed creating JS Runtime object for logger"));
+		JsRuntime = new Lazy<IJSRuntime>(provider.GetRequiredService<IJSRuntime>);
 	}
 
 	private BrowserLoggerConfiguration GetConfiguration() => Configuration;
@@ -94,12 +118,13 @@ public static class BrowserLoggerExtensions
 	/// Adds <see cref="BrowserLogger"/> to the service collection with default options
 	/// </summary>
 	/// <param name="builder">The builder containing the service collection</param>
+	/// <exception cref="NotSupportedException">Thrown when <see cref="IJSRuntime"/> is registered as scoped</exception>
 	public static ILoggingBuilder AddBrowserLogger(this ILoggingBuilder builder)
 	{
 		var descriptor = builder.Services.LastOrDefault(x => x.ServiceType == typeof(IJSRuntime));
 
 		if (descriptor != null && descriptor.Lifetime == ServiceLifetime.Scoped)
-			throw new NotSupportedException("AddBrowserLogger requires a singleton IJSRuntime (Blazor WebAssembly). Scoped IJSRuntime hosts like .NET MAUI Blazor Hybrid and Blazor Server are not supported by direct JS resolution.");
+			throw new NotSupportedException("AddBrowserLogger in Easy.Log.Writer.Blazor requires a singleton IJSRuntime (Blazor WebAssembly). For .NET MAUI Blazor Hybrid applications, use Easy.Log.Writer.Maui.Blazor instead.");
 
 		builder.AddConfiguration();
 		builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<ILoggerProvider, BrowserLoggerProvider>());
@@ -115,12 +140,13 @@ public static class BrowserLoggerExtensions
 	/// </summary>
 	/// <param name="builder">The builder containing the service collection</param>
 	/// <param name="configure">The options to use for created loggers</param>
+	/// <exception cref="NotSupportedException">Thrown when <see cref="IJSRuntime"/> is registered as scoped</exception>
 	public static ILoggingBuilder AddBrowserLogger(this ILoggingBuilder builder, Action<BrowserLoggerConfiguration> configure)
 	{
 		var descriptor = builder.Services.LastOrDefault(x => x.ServiceType == typeof(IJSRuntime));
 
 		if (descriptor != null && descriptor.Lifetime == ServiceLifetime.Scoped)
-			throw new NotSupportedException("AddBrowserLogger requires a singleton IJSRuntime (Blazor WebAssembly). Scoped IJSRuntime hosts like .NET MAUI Blazor Hybrid and Blazor Server are not supported by direct JS resolution.");
+			throw new NotSupportedException("AddBrowserLogger in Easy.Log.Writer.Blazor requires a singleton IJSRuntime (Blazor WebAssembly). For .NET MAUI Blazor Hybrid applications, use Easy.Log.Writer.Maui.Blazor instead.");
 
 		builder.AddConfiguration();
 		builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<ILoggerProvider, BrowserLoggerProvider>());
