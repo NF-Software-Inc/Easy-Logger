@@ -1,12 +1,12 @@
-﻿using Easy_Logger.Loggers;
-using Easy_Logger.Interfaces;
+﻿using Easy_Logger.Interfaces;
+using Easy_Logger.Loggers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Configuration;
 using Microsoft.Extensions.Options;
-using System.Collections.Concurrent;
 using Microsoft.JSInterop;
+using System.Collections.Concurrent;
 
 namespace Easy_Logger.Providers;
 
@@ -21,7 +21,7 @@ public class BrowserLoggerProvider : ILoggerProvider
 {
 	private readonly ConcurrentDictionary<string, ILogger> Loggers = new(StringComparer.OrdinalIgnoreCase);
 	private BrowserLoggerConfiguration Configuration;
-	private readonly IServiceProvider Provider;
+	private readonly Lazy<IJSRuntime> JsRuntime;
 	private readonly IDisposable? OnChangeToken;
 
 	/// <param name="configuration">The configuration to use with created loggers</param>
@@ -29,8 +29,8 @@ public class BrowserLoggerProvider : ILoggerProvider
 	public BrowserLoggerProvider(IOptionsMonitor<BrowserLoggerConfiguration> configuration, IServiceProvider provider)
 	{
 		Configuration = configuration.CurrentValue;
-		Provider = provider;
 		OnChangeToken = configuration.OnChange(updated => Configuration = updated);
+		JsRuntime = new Lazy<IJSRuntime>(() => provider.GetService<IJSRuntime>() ?? throw new JSException("Failed creating JS Runtime object for logger"));
 	}
 
 	private BrowserLoggerConfiguration GetConfiguration() => Configuration;
@@ -38,12 +38,7 @@ public class BrowserLoggerProvider : ILoggerProvider
 	/// <inheritdoc/>
 	public ILogger CreateLogger(string categoryName)
 	{
-		var scope = Provider.CreateScope();
-		var runtime = scope.ServiceProvider.GetService<IJSRuntime>();
-
-		if (runtime == null)
-			throw new JSException("Failed creating JS Runtime object for logger");
-
+		var runtime = JsRuntime.Value;
 		return Loggers.GetOrAdd(categoryName, source => new BrowserLogger(source, runtime, GetConfiguration));
 	}
 
@@ -101,6 +96,11 @@ public static class BrowserLoggerExtensions
 	/// <param name="builder">The builder containing the service collection</param>
 	public static ILoggingBuilder AddBrowserLogger(this ILoggingBuilder builder)
 	{
+		var descriptor = builder.Services.LastOrDefault(x => x.ServiceType == typeof(IJSRuntime));
+
+		if (descriptor != null && descriptor.Lifetime == ServiceLifetime.Scoped)
+			throw new NotSupportedException("AddBrowserLogger requires a singleton IJSRuntime (Blazor WebAssembly). Scoped IJSRuntime hosts like .NET MAUI Blazor Hybrid and Blazor Server are not supported by direct JS resolution.");
+
 		builder.AddConfiguration();
 		builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<ILoggerProvider, BrowserLoggerProvider>());
 
@@ -117,6 +117,11 @@ public static class BrowserLoggerExtensions
 	/// <param name="configure">The options to use for created loggers</param>
 	public static ILoggingBuilder AddBrowserLogger(this ILoggingBuilder builder, Action<BrowserLoggerConfiguration> configure)
 	{
+		var descriptor = builder.Services.LastOrDefault(x => x.ServiceType == typeof(IJSRuntime));
+
+		if (descriptor != null && descriptor.Lifetime == ServiceLifetime.Scoped)
+			throw new NotSupportedException("AddBrowserLogger requires a singleton IJSRuntime (Blazor WebAssembly). Scoped IJSRuntime hosts like .NET MAUI Blazor Hybrid and Blazor Server are not supported by direct JS resolution.");
+
 		builder.AddConfiguration();
 		builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<ILoggerProvider, BrowserLoggerProvider>());
 

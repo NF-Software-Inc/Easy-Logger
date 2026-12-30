@@ -12,7 +12,7 @@ namespace Easy_Logger_Sql
     internal class SqlConnectionService
     {
         private readonly SqlConnectionStringBuilder ConnectionString;
-        
+
         public SqlConnectionService(SqlConnectionStringBuilder connectionString)
         {
             ConnectionString = connectionString;

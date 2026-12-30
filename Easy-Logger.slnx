@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/GitHub/">
+    <File Path=".github/workflows/build.yml" />
+    <File Path=".github/workflows/publish-nuget.yml" />
+    <File Path=".github/workflows/publish.yml" />
+  </Folder>
+  <Project Path="Easy-Logger-Blazor/Easy-Logger-Blazor.csproj" />
+  <Project Path="Easy-Logger-Parser/Easy-Logger-Parser.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="Easy-Logger-Sql/Easy-Logger-Sql.csproj" />
+  <Project Path="Easy-Logger/Easy-Logger.csproj" />
+</Solution>

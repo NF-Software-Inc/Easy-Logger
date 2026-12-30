@@ -20,7 +20,7 @@ The default implementation is capable of:
 - Being used as an ILogger implementation for ASP.NET and other API type applications
 - Parsing and searching JSON log files (requires downloading and installing the Easy Logger Parser app)
 
-The V2 edition has been released to provide a more standards based logging system. The loggers and providers are now using the default `ILogger` and `ILoggerProvider` implementations. It is recommended to register your required loggers using the providers and then using dependency injection to get `ILogger` instances as required. You can still directly create loggers if required.
+The loggers and providers use the default `ILogger` and `ILoggerProvider` implementations. It is recommended to register your required loggers using the providers and then using dependency injection to get `ILogger` instances as required. You can still directly create loggers if required.
 
 ## Getting Started
 

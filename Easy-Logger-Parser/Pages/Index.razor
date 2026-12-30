@@ -10,7 +10,7 @@
         <div class="is-sticky is-sticky-top">
             <EditForm Model="ViewModel">
                 <div class="field">
-                    <Label For="() => ViewModel.Start" TooltipMode="TooltipMode" />
+                    <easy_blazor_bulma.Label For="() => ViewModel.Start" TooltipMode="TooltipMode" />
                     <div class="control has-icons-left has-icons-right">
                         <InputDateTime @bind-Value=ViewModel.Start />
                         <div class="help is-danger">
@@ -20,7 +20,7 @@
                 </div>
 
                 <div class="field">
-                    <Label For="() => ViewModel.End" TooltipMode="TooltipMode" />
+                    <easy_blazor_bulma.Label For="() => ViewModel.End" TooltipMode="TooltipMode" />
                     <div class="control has-icons-left has-icons-right">
                         <InputDateTime @bind-Value=ViewModel.End />
                         <div class="help is-danger">
@@ -30,7 +30,7 @@
                 </div>
 
                 <div class="field">
-                    <Label For="() => ViewModel.EventNumber" TooltipMode="TooltipMode" />
+                    <easy_blazor_bulma.Label For="() => ViewModel.EventNumber" TooltipMode="TooltipMode" />
                     <div class="control has-icons-left">
                         <InputNumber class="input" @bind-Value=ViewModel.EventNumber />
                         <span class="material-icons icon is-left">numbers</span>
@@ -41,7 +41,7 @@
                 </div>
 
                 <div class="field">
-                    <Label For="() => ViewModel.EventName" TooltipMode="TooltipMode" />
+                    <easy_blazor_bulma.Label For="() => ViewModel.EventName" TooltipMode="TooltipMode" />
                     <div class="control has-icons-left">
                         <InputText class="input" @bind-Value=ViewModel.EventName />
                         <span class="material-icons icon is-left">title</span>
@@ -52,7 +52,7 @@
                 </div>
 
                 <div class="field">
-                    <Label For="() => ViewModel.SearchMessage" TooltipMode="TooltipMode" />
+                    <easy_blazor_bulma.Label For="() => ViewModel.SearchMessage" TooltipMode="TooltipMode" />
                     <div class="control has-icons-left">
                         <InputText class="input" @bind-Value=ViewModel.SearchMessage />
                         <span class="material-icons icon is-left">search</span>
@@ -63,14 +63,14 @@
                 </div>
 
                 <div class="field">
-                    <Label For="() => ViewModel.SelectedSources" TooltipMode="TooltipMode" />
+                    <easy_blazor_bulma.Label For="() => ViewModel.SelectedSources" TooltipMode="TooltipMode" />
                     <div class="control is-expanded">
                         <InputSelectMultipleObject class="is-fullwidth" @bind-Value="ViewModel.SelectedSources" DisplayValue='x => x' Items="InputModel.LogSources" ShowGroupButtons=true Contains="(x, y) => x != null && x.Contains(y)" Size="@(Math.Clamp(InputModel.LogSources.Count, 2, 8))" />
                     </div>
                 </div>
 
                 <div class="field">
-                    <Label For="() => ViewModel.SelectedLogLevels" TooltipMode="TooltipMode" />
+                    <easy_blazor_bulma.Label For="() => ViewModel.SelectedLogLevels" TooltipMode="TooltipMode" />
                     <div class="control is-expanded">
                         <InputSelectMultipleObject class="is-fullwidth" @bind-Value="ViewModel.SelectedLogLevels" DisplayValue='x => x.ToString()' Items="Enum.GetValues<LogLevel>().ToList()" ShowGroupButtons=true Contains="(x, y) => x != null && x.Contains(y)" Size="7" />
                     </div>
@@ -117,7 +117,7 @@
 
                     <div class="column">
                         <div class="field">
-                            <Label For="() => InputModel.LogFileData" TooltipMode="TooltipMode" />
+                            <easy_blazor_bulma.Label For="() => InputModel.LogFileData" TooltipMode="TooltipMode" />
                             <div class="control has-icons-left">
                                 <InputTextArea class="input" @bind-Value="InputModel.LogFileData" @bind-Value:after="OnLogFileDataChanged" autocomplete="off" rows="6" />
                                 <span class="material-icons icon is-left">description</span>
