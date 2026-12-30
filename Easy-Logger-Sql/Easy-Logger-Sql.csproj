@@ -18,9 +18,9 @@
 			This project was created to provide an extension to the Easy.Log.Writer package that includes a SQL Server logging endpoint.
 		</Description>
 		<PackageReleaseNotes>
-			11.0.0 Sync verions
+			11.0.0 Sync versions
 
-			2.1.16 Sync verions, cascading changes from base library
+			2.1.16 Sync versions, cascading changes from base library
 
 			2.0.14 Add new constructors to logging providers to enable usage without DI
 			2.0.13 Update requirement for Microsoft.Data.SqlClient abd System.Text.Json to patch vulnerabilies

@@ -31,5 +31,5 @@ jobs:
         dotnet restore
       working-directory: .\Easy-Logger-Parser
     - name: Build parser
-      run: dotnet build --configuration Release
+      run: dotnet build --configuration Release -p:JavaSdkDirectory="$env:JAVA_HOME_21_X64"
       working-directory: .\Easy-Logger-Parser
