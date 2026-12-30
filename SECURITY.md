@@ -6,7 +6,10 @@ The following is a listing of versions and their support status for security iss
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 2.0.x   | :white_check_mark: Fully supported |
+| 11.0.x   | :white_check_mark: Fully supported |
+| 2.2.x   | :warning: Security updates only |
+| 2.1.x   | :no_entry: Not supported |
+| 2.0.x   | :no_entry: Not supported |
 | 1.0.x   | :no_entry: Not supported |
 
 ## Reporting a Vulnerability
