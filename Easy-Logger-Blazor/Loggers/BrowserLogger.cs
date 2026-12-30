@@ -41,7 +41,7 @@ public class BrowserLogger : ILogger
 	}
 
 	/// <inheritdoc/>
-	public IDisposable BeginScope<TState>(TState state) => default!;
+	public IDisposable? BeginScope<TState>(TState state) where TState : notnull => default;
 
 	/// <inheritdoc/>
 	public bool IsEnabled(LogLevel logLevel) => Configuration().LogLevels.Contains(logLevel);
@@ -71,77 +71,36 @@ public class BrowserLogger : ILogger
 		else
 			message = current.Formatter.Invoke(entry);
 
-		if (current.CssStyles == null || current.CssStyles.Count == 0)
+		var method = logLevel switch
 		{
-			_ = logLevel switch
-			{
-				LogLevel.Critical or LogLevel.Error => JsRuntime.InvokeVoidAsync("console.error", message),
-				LogLevel.Warning => JsRuntime.InvokeVoidAsync("console.warn", message),
-				LogLevel.Information => JsRuntime.InvokeVoidAsync("console.info", message),
-				LogLevel.Debug => JsRuntime.InvokeVoidAsync("console.debug", message),
-				LogLevel.Trace => JsRuntime.InvokeVoidAsync("console.trace", message),
-				_ => JsRuntime.InvokeVoidAsync("console.log", message)
-			};
-		}
-		else if (current.CssStyles.Count == 1)
+			LogLevel.Critical or LogLevel.Error => "console.error",
+			LogLevel.Warning => "console.warn",
+			LogLevel.Information => "console.info",
+			LogLevel.Debug => "console.debug",
+			LogLevel.Trace => "console.trace",
+			_ => "console.log"
+		};
+
+		InvokeConsoleAsync(method, message, current.CssStyles);
+	}
+
+	private async void InvokeConsoleAsync(string method, string message, List<string>? css)
+	{
+		try
 		{
-			_ = logLevel switch
-			{
-				LogLevel.Critical or LogLevel.Error => JsRuntime.InvokeVoidAsync("console.error", message, current.CssStyles[0]),
-				LogLevel.Warning => JsRuntime.InvokeVoidAsync("console.warn", message, current.CssStyles[0]),
-				LogLevel.Information => JsRuntime.InvokeVoidAsync("console.info", message, current.CssStyles[0]),
-				LogLevel.Debug => JsRuntime.InvokeVoidAsync("console.debug", message, current.CssStyles[0]),
-				LogLevel.Trace => JsRuntime.InvokeVoidAsync("console.trace", message, current.CssStyles[0]),
-				_ => JsRuntime.InvokeVoidAsync("console.log", message, current.CssStyles[0])
-			};
+			if (css == null || css.Count == 0)
+				await JsRuntime.InvokeVoidAsync(method, message);
+			else if (css.Count == 1)
+				await JsRuntime.InvokeVoidAsync(method, message, css[0]);
+			else if (css.Count == 2)
+				await JsRuntime.InvokeVoidAsync(method, message, css[0], css[1]);
+			else if (css.Count == 3)
+				await JsRuntime.InvokeVoidAsync(method, message, css[0], css[1], css[2]);
+			else if (css.Count == 4)
+				await JsRuntime.InvokeVoidAsync(method, message, css[0], css[1], css[2], css[3]);
+			else if (css.Count >= 5)
+				await JsRuntime.InvokeVoidAsync(method, message, css[0], css[1], css[2], css[3], css[4]);
 		}
-		else if (current.CssStyles.Count == 2)
-		{
-			_ = logLevel switch
-			{
-				LogLevel.Critical or LogLevel.Error => JsRuntime.InvokeVoidAsync("console.error", message, current.CssStyles[0], current.CssStyles[1]),
-				LogLevel.Warning => JsRuntime.InvokeVoidAsync("console.warn", message, current.CssStyles[0], current.CssStyles[1]),
-				LogLevel.Information => JsRuntime.InvokeVoidAsync("console.info", message, current.CssStyles[0], current.CssStyles[1]),
-				LogLevel.Debug => JsRuntime.InvokeVoidAsync("console.debug", message, current.CssStyles[0], current.CssStyles[1]),
-				LogLevel.Trace => JsRuntime.InvokeVoidAsync("console.trace", message, current.CssStyles[0], current.CssStyles[1]),
-				_ => JsRuntime.InvokeVoidAsync("console.log", message, current.CssStyles[0], current.CssStyles[1])
-			};
-		}
-		else if (current.CssStyles.Count == 3)
-		{
-			_ = logLevel switch
-			{
-				LogLevel.Critical or LogLevel.Error => JsRuntime.InvokeVoidAsync("console.error", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2]),
-				LogLevel.Warning => JsRuntime.InvokeVoidAsync("console.warn", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2]),
-				LogLevel.Information => JsRuntime.InvokeVoidAsync("console.info", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2]),
-				LogLevel.Debug => JsRuntime.InvokeVoidAsync("console.debug", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2]),
-				LogLevel.Trace => JsRuntime.InvokeVoidAsync("console.trace", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2]),
-				_ => JsRuntime.InvokeVoidAsync("console.log", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2])
-			};
-		}
-		else if (current.CssStyles.Count == 4)
-		{
-			_ = logLevel switch
-			{
-				LogLevel.Critical or LogLevel.Error => JsRuntime.InvokeVoidAsync("console.error", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3]),
-				LogLevel.Warning => JsRuntime.InvokeVoidAsync("console.warn", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3]),
-				LogLevel.Information => JsRuntime.InvokeVoidAsync("console.info", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3]),
-				LogLevel.Debug => JsRuntime.InvokeVoidAsync("console.debug", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3]),
-				LogLevel.Trace => JsRuntime.InvokeVoidAsync("console.trace", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3]),
-				_ => JsRuntime.InvokeVoidAsync("console.log", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3])
-			};
-		}
-		else if (current.CssStyles.Count >= 5)
-		{
-			_ = logLevel switch
-			{
-				LogLevel.Critical or LogLevel.Error => JsRuntime.InvokeVoidAsync("console.error", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3], current.CssStyles[4]),
-				LogLevel.Warning => JsRuntime.InvokeVoidAsync("console.warn", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3], current.CssStyles[4]),
-				LogLevel.Information => JsRuntime.InvokeVoidAsync("console.info", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3], current.CssStyles[4]),
-				LogLevel.Debug => JsRuntime.InvokeVoidAsync("console.debug", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3], current.CssStyles[4]),
-				LogLevel.Trace => JsRuntime.InvokeVoidAsync("console.trace", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3], current.CssStyles[4]),
-				_ => JsRuntime.InvokeVoidAsync("console.log", message, current.CssStyles[0], current.CssStyles[1], current.CssStyles[2], current.CssStyles[3], current.CssStyles[4])
-			};
-		}
+		catch { }
 	}
 }
