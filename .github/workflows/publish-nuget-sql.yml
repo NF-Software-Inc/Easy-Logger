@@ -19,6 +19,7 @@ env:
   DOTNET_NOLOGO: true
   GitHubUsername: NF-Software-Inc
   PackageName: ${{ github.workspace }}\Temp-NuGet-SQL\Easy.Log.Writer.Sql.${{ inputs.version }}.nupkg
+  SymbolPackageName: ${{ github.workspace }}\Temp-NuGet-SQL\Easy.Log.Writer.Sql.${{ inputs.version }}.snupkg
   PublishVersion: ${{ inputs.version }}.${{ inputs.build }}
   TempDirectory: ${{ github.workspace }}/Temp-NuGet-SQL
 
@@ -50,7 +51,7 @@ jobs:
         name: NuGet-SQL-Unsigned
         if-no-files-found: error
         retention-days: 2
-        path: ${{ env.TempDirectory }}/*.nupkg
+        path: ${{ env.TempDirectory }}/*.*nupkg
   deploy:
     name: Deploy To NuGet & GitHub
     runs-on: windows-2022
@@ -82,10 +83,15 @@ jobs:
         run: |
           dotnet tool install --global --version 3.2.3 NuGetKeyVaultSignTool
           NuGetKeyVaultSignTool sign ${{ env.PackageName }} --file-digest sha256 --timestamp-rfc3161 http://timestamp.sectigo.com --timestamp-digest sha256 --azure-key-vault-url ${{ vars.AZURE_KEY_VAULT }} --azure-key-vault-tenant-id ${{ secrets.AZURE_TENANT_ID }} --azure-key-vault-client-id ${{ secrets.AZURE_CLIENT_ID }} --azure-key-vault-client-secret "${{ secrets.AZURE_CLIENT_SECRET }}" --azure-key-vault-certificate ${{ vars.AZURE_CODE_SIGN_CERTIFICATE }}
+          NuGetKeyVaultSignTool sign ${{ env.SymbolPackageName }} --file-digest sha256 --timestamp-rfc3161 http://timestamp.sectigo.com --timestamp-digest sha256 --azure-key-vault-url ${{ vars.AZURE_KEY_VAULT }} --azure-key-vault-tenant-id ${{ secrets.AZURE_TENANT_ID }} --azure-key-vault-client-id ${{ secrets.AZURE_CLIENT_ID }} --azure-key-vault-client-secret "${{ secrets.AZURE_CLIENT_SECRET }}" --azure-key-vault-certificate ${{ vars.AZURE_CODE_SIGN_CERTIFICATE }}
       - name: Verify Signed Package
-        run: NuGetKeyVaultSignTool verify ${{ env.PackageName }}
+        run: |
+          NuGetKeyVaultSignTool verify ${{ env.PackageName }}
+          NuGetKeyVaultSignTool verify ${{ env.SymbolPackageName }}
       - name: Add to Release
-        run: gh release upload ${{ inputs.version }} ${{ env.PackageName }} --repo NF-Software-Inc/Easy-Logger
+        run: |
+          gh release upload ${{ inputs.version }} ${{ env.PackageName }} --repo NF-Software-Inc/Easy-Logger
+          gh release upload ${{ inputs.version }} ${{ env.SymbolPackageName }} --repo NF-Software-Inc/Easy-Logger
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: NuGet Login
