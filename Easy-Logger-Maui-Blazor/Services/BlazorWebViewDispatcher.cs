@@ -214,12 +214,24 @@ internal sealed class BlazorWebViewDispatcher : IDisposable
 
 	private static async Task<bool> BroadcastEntryAsync(ILoggerEntry entry, BrowserLoggerConfiguration configuration, CancellationToken cancellationToken)
 	{
-		string message;
+		var message = $"{entry.Timestamp:yyyy-MM-dd HH:mm:ss.fff}; Severity={entry.Severity}; Source={entry.Source}" + 
+			Environment.NewLine + 
+			entry.Message;
 
-		if (configuration.Formatter == null)
-			message = $"{entry.Timestamp:yyyy-MM-dd HH:mm:ss.fff}; Severity={entry.Severity}; Source={entry.Source}" + Environment.NewLine + entry.Message;
-		else
-			message = configuration.Formatter.Invoke(entry);
+		try
+		{
+			if (configuration.Formatter != null)
+				message = configuration.Formatter.Invoke(entry);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+		catch (Exception e)
+		{
+			message = $"{entry.Timestamp:yyyy-MM-dd HH:mm:ss.fff}; Severity={entry.Severity}; Source={entry.Source}" +
+				Environment.NewLine +
+				$"Failed to format log entry due to exception {e.GetType().Name} at {DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}." +
+				Environment.NewLine +
+				message;
+		}
 
 		var method = entry.Severity switch
 		{
