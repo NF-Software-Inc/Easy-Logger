@@ -1,4 +1,9 @@
-﻿namespace Easy_Logger_Parser;
+﻿#if DEBUG
+using Easy_Logger.Providers;
+using Microsoft.Extensions.Logging;
+#endif
+
+namespace Easy_Logger_Parser;
 
 public static class MauiProgram
 {
@@ -16,6 +21,12 @@ public static class MauiProgram
 		builder.Services.AddMauiBlazorWebView();
 
 		#if DEBUG
+		builder.Logging.ClearProviders();
+		builder.Logging.AddBrowserLogger(x =>
+		{
+			x.LogLevels = [LogLevel.Information, LogLevel.Warning, LogLevel.Error, LogLevel.Critical];
+		});
+
 		builder.Services.AddBlazorWebViewDeveloperTools();
 		#endif
 

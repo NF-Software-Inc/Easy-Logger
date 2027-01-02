@@ -40,6 +40,12 @@ jobs:
     - name: Build Blazor
       run: dotnet build --configuration Release
       working-directory: ./Easy-Logger-Blazor
+    - name: Install dependencies MAUI Blazor
+      run: dotnet restore
+      working-directory: ./Easy-Logger-Maui-Blazor
+    - name: Build MAUI Blazor
+      run: dotnet build --configuration Release
+      working-directory: ./Easy-Logger-Maui-Blazor
     - name: Install dependencies SQL
       run: dotnet restore
       working-directory: ./Easy-Logger-Sql

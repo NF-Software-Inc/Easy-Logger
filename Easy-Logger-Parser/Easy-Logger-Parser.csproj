@@ -15,9 +15,9 @@
 		<Company>NF Software Inc.</Company>
 		<Product>Easy Logger Parser</Product>
 		<Copyright>Copyright 2023 $(Company)</Copyright>
-		<AssemblyVersion>11.0.0.0</AssemblyVersion>
-		<FileVersion>11.0.0.0</FileVersion>
-		<Version>11.0.0</Version>
+		<AssemblyVersion>11.0.1.0</AssemblyVersion>
+		<FileVersion>11.0.1.0</FileVersion>
+		<Version>11.0.1</Version>
 		<MauiVersion>11.0.20</MauiVersion>
 
 		<!-- Display name -->
@@ -28,8 +28,8 @@
 		<ApplicationIdGuid>D1B106D6-AADE-4BEC-BF43-0FEC2E6EF991</ApplicationIdGuid>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>11.0.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1100</ApplicationVersion>
+		<ApplicationDisplayVersion>11.0.1</ApplicationDisplayVersion>
+		<ApplicationVersion>1101</ApplicationVersion>
 
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
@@ -74,7 +74,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Easy-Logger-Blazor\Easy-Logger-Blazor.csproj" />
+		<ProjectReference Include="..\Easy-Logger-Maui-Blazor\Easy-Logger-Maui-Blazor.csproj" />
 		<ProjectReference Include="..\Easy-Logger\Easy-Logger.csproj" />
 	</ItemGroup>
 </Project>

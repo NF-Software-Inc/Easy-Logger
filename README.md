@@ -13,7 +13,7 @@ The default implementation is capable of:
 - Recording to JSON log files
 - Recording to an in-memory dictionary
 - Recording to the console
-- Recording to the web console (requires use of the Easy.Log.Writer.Blazor package or Easy-Logger-Blazor.csproj project for coloring and formatting log messages)
+- Recording to the web console (requires use of the Easy.Log.Writer.Blazor package for Blazor WebAssembly or Easy.Log.Writer.Maui.Blazor package for .NET MAUI Blazor Hybrid)
 - Recording to a SQL Server (requires use of the Easy.Log.Writer.Sql package or Easy-Logger-Sql.csproj project)
 - Adding dated folders to text-based logs (ex. /logs/2020/05/01/log.txt)
 - Adding templated filenames to text-based logs (ex. /logs/2020-05-01_My.Namespace_Log_150059.txt)
@@ -31,10 +31,12 @@ These instuctions can be used to acquire and implement the library.
 To use this library:
 
 * Clone a copy of the repository
-* Reference the [Main NuGet package](https://www.nuget.org/packages/Easy.Log.Writer/), [Blazor NuGet package](https://www.nuget.org/packages/Easy.Log.Writer.Blazor/), or [SQL Server NuGet package](https://www.nuget.org/packages/Easy.Log.Writer.Sql/)
+* Reference the [Main NuGet package](https://www.nuget.org/packages/Easy.Log.Writer/), [Blazor NuGet package](https://www.nuget.org/packages/Easy.Log.Writer.Blazor/), [MAUI Blazor NuGet package](https://www.nuget.org/packages/Easy.Log.Writer.Maui.Blazor/), or [SQL Server NuGet package](https://www.nuget.org/packages/Easy.Log.Writer.Sql/)
 * Try it on Android with the [Play Store App](https://play.google.com/store/apps/details?id=com.nf_software_inc.easy_logger_parser) or APK file (see releases)
 * Try it on iOS with the [App Store App](https://apps.apple.com/ca/app/easy-logger-parser/id6738100992)
 * Try it on Windows with the [Microsoft Store App](https://apps.microsoft.com/detail/9nbmgcqm9fw1) or MSIX package (see releases)
+
+> **Note:** As of version 11, any .NET MAUI applications must use the [Easy.Log.Writer.Maui.Blazor](https://www.nuget.org/packages/Easy.Log.Writer.Maui.Blazor/) package instead of `Easy.Log.Writer.Blazor` for `BlazorWebView` developer tools console logging. The two packages target incompatible `IJSRuntime` lifetimes and cannot be used together.
 
 ### Usage
 
@@ -200,15 +202,35 @@ DownloadFileFromStream: async function (fileName, contentStreamReference) {
 
 **Blazor Browser Console Example**
 
-The following example displays how to configure the console logger in a web browser. This uses the Blazor NuGet package.
+The following example displays how to configure the console logger in a Blazor WebAssembly browser application. This uses the `Easy.Log.Writer.Blazor` NuGet package.
 
 ```csharp
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
 builder.Logging.AddBrowserLogger(x =>
 {
-	x.LogLevels = new[] { LogLevel.Information, LogLevel.Warning, LogLevel.Error, LogLevel.Critical };
+	x.LogLevels = [LogLevel.Information, LogLevel.Warning, LogLevel.Error, LogLevel.Critical];
 });
+```
+
+**.NET MAUI Blazor Hybrid Console Example**
+
+The following example displays how to configure the `BlazorWebView` developer tools console logger in a .NET MAUI Blazor Hybrid application (`MauiProgram.cs`).
+
+```csharp
+var builder = MauiApp.CreateBuilder();
+
+builder.Services.AddMauiBlazorWebView();
+
+#if DEBUG
+builder.Logging.ClearProviders();
+builder.Logging.AddBrowserLogger(x =>
+{
+	x.LogLevels = [LogLevel.Information, LogLevel.Warning, LogLevel.Error, LogLevel.Critical];
+});
+
+builder.Services.AddBlazorWebViewDeveloperTools();
+#endif
 ```
 
 ## Authors

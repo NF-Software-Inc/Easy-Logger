@@ -127,6 +127,18 @@ jobs:
       version: ${{ needs.prepare.outputs.Version }}
       deploy: ${{ needs.prepare.outputs.Deploy == 'true' }}
     secrets: inherit
+  nuget-maui-blazor:
+    needs: [ prepare, nuget ]
+    if: ${{ contains(needs.prepare.outputs.Targets, 'All') || contains(needs.prepare.outputs.Targets, 'NuGet') }}
+    permissions:
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/publish-nuget-maui-blazor.yml
+    with:
+      build: ${{ needs.prepare.outputs.Build }}
+      version: ${{ needs.prepare.outputs.Version }}
+      deploy: ${{ needs.prepare.outputs.Deploy == 'true' }}
+    secrets: inherit
   nuget-sql:
     needs: [ prepare, nuget ]
     if: ${{ contains(needs.prepare.outputs.Targets, 'All') || contains(needs.prepare.outputs.Targets, 'NuGet') }}
